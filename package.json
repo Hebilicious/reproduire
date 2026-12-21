@@ -4,7 +4,7 @@
   "license": "MIT",
   "repository": "Hebilicious/reproduire",
   "private": true,
-  "packageManager": "pnpm@10.34.9",
+  "packageManager": "pnpm@10.34.10",
   "main": "./dist/index.cjs",
   "files": [
     "dist",
@@ -18,8 +18,8 @@
   },
   "devDependencies": {
     "@hebilicious/eslint-config": "0.0.3-beta.3",
-    "@types/node": "^26.6.11",
-    "@vercel/ncc": "^0.45.0",
+    "@types/node": "^26.6.12",
+    "@vercel/ncc": "^0.45.1",
     "changelogen": "^0.6.2",
     "eslint": "^8.57.1",
     "lint-staged": "^17.7.0",
