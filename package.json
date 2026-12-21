@@ -4,7 +4,7 @@
   "license": "MIT",
   "repository": "Hebilicious/reproduire",
   "private": true,
-  "packageManager": "pnpm@10.34.10",
+  "packageManager": "pnpm@12.30.1",
   "main": "./dist/index.cjs",
   "files": [
     "dist",
