@@ -1,3 +1,4 @@
 # Reproduire Action
 
-Actions must be bundlded in a single file and commited to the repository to be published.
+GitHub Actions must be bundled into a single committed file (`action/index.mjs`) to run directly from a repository tag.
+Run `moon run app:build` (or `pnpm build`) after changing `src/` or runtime dependencies and commit the updated bundle.

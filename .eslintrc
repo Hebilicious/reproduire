@@ -1,6 +1,0 @@
-{
-  "extends": ["@hebilicious"],
-  "rules": {
-    "yml/no-empty-mapping-value": "off"
-  }
-}

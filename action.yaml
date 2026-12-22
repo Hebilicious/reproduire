@@ -5,11 +5,11 @@ branding:
   icon: aperture
   color: green
 runs:
-  using: node16
-  main: action/index.cjs
+  using: node24
+  main: action/index.mjs
 inputs:
   repo-token:
-    description: 'Token for the repository. Can be passed in using `{{ secrets.GITHUB_TOKEN }}`.'
+    description: "Token for the repository. Can be passed in using `{{ secrets.GITHUB_TOKEN }}`."
     required: false
     default: ${{ github.token }}
   label:

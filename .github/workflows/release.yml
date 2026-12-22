@@ -1,0 +1,123 @@
+name: Release
+
+on:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    name: Kazix Release
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+
+      - name: Publish tags and GitHub Releases
+        id: release
+        uses: Hebilicious/kazix@3ccc94115a3e2683160ada90c272641dbbdf2166 # v0.6.4
+        with:
+          version: "0.6.4"
+          command: github release
+          oidc-url: https://kazix-app.hebilicious.workers.dev
+
+      - name: Update floating major Action tag
+        if: steps.release.outputs.released == 'true'
+        shell: bash
+        env:
+          OIDC_URL: https://kazix-app.hebilicious.workers.dev
+          OIDC_AUDIENCE: kazix-app
+          TAGS_JSON: ${{ steps.release.outputs.tags }}
+        run: |
+          set -euo pipefail
+          tag="$(printf '%s' "$TAGS_JSON" | jq -r '.[0] // empty')"
+          if [ -z "$tag" ]; then
+            echo "No release tag emitted; skipping floating major tag update"
+            exit 0
+          fi
+          version="${tag#v}"
+          core_version="${version%%+*}"
+          if [[ "$core_version" == *-* ]]; then
+            echo "Skipping floating major tag for prerelease ${version}"
+            exit 0
+          fi
+          major="${core_version%%.*}"
+          floating_tag="v${major}"
+          tag_pattern="^v${major}\.[0-9]+\.[0-9]+(\+.*)?$"
+
+          case "$ACTIONS_ID_TOKEN_REQUEST_URL" in
+            *\?*) sep="&" ;;
+            *) sep="?" ;;
+          esac
+          oidc_jwt="$(
+            curl -fsSL \
+              -H "Authorization: bearer ${ACTIONS_ID_TOKEN_REQUEST_TOKEN}" \
+              "${ACTIONS_ID_TOKEN_REQUEST_URL}${sep}audience=${OIDC_AUDIENCE}" \
+              | jq -r '.value // empty'
+          )"
+          if [ -z "$oidc_jwt" ]; then
+            echo "Failed to acquire GitHub Actions OIDC token" >&2
+            exit 1
+          fi
+          echo "::add-mask::${oidc_jwt}"
+          minted="$(
+            curl -fsSL -X POST \
+              -H "Authorization: Bearer ${oidc_jwt}" \
+              -H "Content-Type: application/json" \
+              -d "{\"repository\":\"${GITHUB_REPOSITORY}\"}" \
+              "${OIDC_URL%/}/token" \
+              | jq -r '.token // empty'
+          )"
+          if [ -z "$minted" ]; then
+            echo "kazix-app /token exchange returned no token" >&2
+            exit 1
+          fi
+          echo "::add-mask::${minted}"
+          export GH_TOKEN="$minted"
+
+          existing_tags="$(gh api --paginate "repos/${GITHUB_REPOSITORY}/tags?per_page=100" --jq '.[].name')"
+          latest="$(
+            {
+              printf '%s\n' "$existing_tags"
+              printf 'v%s\n' "$core_version"
+            } | grep -E "$tag_pattern" | sed 's/+.*//' | sort -V | tail -n1
+          )"
+          if [ "$latest" != "v${core_version}" ]; then
+            echo "Skipping ${floating_tag} update: newer release ${latest} exists than v${core_version}"
+            exit 0
+          fi
+          sha="$(git rev-parse HEAD)"
+          err_file="$(mktemp)"
+          trap 'rm -f "$err_file"' EXIT
+          if gh api "repos/${GITHUB_REPOSITORY}/git/ref/tags/${floating_tag}" >/dev/null 2>"$err_file"; then
+            gh api --method PATCH "repos/${GITHUB_REPOSITORY}/git/refs/tags/${floating_tag}" \
+              -f sha="$sha" \
+              -F force=true >/dev/null
+          elif grep -q 'HTTP 404' "$err_file"; then
+            gh api --method POST "repos/${GITHUB_REPOSITORY}/git/refs" \
+              -f ref="refs/tags/${floating_tag}" \
+              -f sha="$sha" >/dev/null
+          else
+            cat "$err_file" >&2
+            exit 1
+          fi
+          echo "Updated ${floating_tag} -> ${sha}"
+
+      - name: Create or update release pull request
+        uses: Hebilicious/kazix@3ccc94115a3e2683160ada90c272641dbbdf2166 # v0.6.4
+        with:
+          version: "0.6.4"
+          command: ci release-pr
+          base: main
+          oidc-url: https://kazix-app.hebilicious.workers.dev
