@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.1.0](https://github.com/Hebilicious/reproduire/compare/v0.0.9...v0.1.0) (2026-12-22)
+
+### Improvements
+
+- Run the action on Node 24 from a single ESM bundle, replacing the retired Node 16 runtime. ([#233](https://github.com/Hebilicious/reproduire/pull/233), [`aef39e8`](https://github.com/Hebilicious/reproduire/commit/aef39e8dfcaab18f1a5caddd77b92bb78501126f))
+
+### Fixes
+
+- Update the bundled GitHub SDK so the action ships undici 6.29.2, which fixes CVE-2026-12151. This clears all 23 known advisories in the runtime dependencies. ([#234](https://github.com/Hebilicious/reproduire/pull/234), [`9bbfe1c`](https://github.com/Hebilicious/reproduire/commit/9bbfe1c02cfa3ba06a62236b0ddb9ef28335c2df))
 
 ## v0.0.9
 
@@ -106,4 +115,3 @@
 ### ❤️  Contributors
 
 - Hebilicious ([@Hebilicious](http://github.com/Hebilicious))
-
