@@ -1,42 +1,32 @@
 {
   "name": "@hebilicious/reproduire",
   "version": "0.0.9",
+  "private": true,
   "license": "MIT",
   "repository": "Hebilicious/reproduire",
-  "private": true,
-  "packageManager": "pnpm@10.34.10",
-  "main": "./dist/index.cjs",
-  "files": [
-    "dist",
-    "*.cjs"
-  ],
+  "type": "module",
   "scripts": {
-    "build": "unbuild && ncc build -o action",
-    "lint": "eslint --cache .",
-    "lint:fix": "eslint --cache . --fix",
-    "release": "pnpm lint:fix && pnpm build && git add action/index.cjs && changelogen --release --push"
-  },
-  "devDependencies": {
-    "@hebilicious/eslint-config": "0.0.3-beta.3",
-    "@types/node": "^26.6.12",
-    "@vercel/ncc": "^0.45.1",
-    "changelogen": "^0.6.2",
-    "eslint": "^8.57.1",
-    "lint-staged": "^17.7.0",
-    "simple-git-hooks": "^2.14.0",
-    "typescript": "^6.0.3",
-    "unbuild": "^3.6.1"
+    "build": "tsdown",
+    "format": "oxfmt .",
+    "format:check": "oxfmt --check .",
+    "lint": "oxlint --type-aware --deny-warnings",
+    "lint:fix": "oxlint --type-aware --fix",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
   },
   "dependencies": {
     "@actions/core": "2.0.3",
     "@actions/github": "7.0.0"
   },
-  "simple-git-hooks": {
-    "pre-commit": "npx lint-staged"
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "oxfmt": "^0.83.0",
+    "oxlint": "^1.98.0",
+    "oxlint-tsgolint": "^7.1.2000",
+    "tsdown": "^0.23.11",
+    "typescript": "^7.1.2",
+    "ultracite": "^8.4.0",
+    "vitest": "^5.1.2"
   },
-  "lint-staged": {
-    "*.{js,ts,tsx,vue,md}": [
-      "eslint --cache --fix"
-    ]
-  }
+  "packageManager": "pnpm@12.30.1"
 }

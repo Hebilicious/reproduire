@@ -1,0 +1,8 @@
+{
+  "summary": "Run the action on Node 24 from a single ESM bundle, replacing the retired Node 16 runtime.",
+  "kind": "improvement",
+  "changes": {
+    "reproduire": "minor",
+    "tooling": "patch"
+  }
+}

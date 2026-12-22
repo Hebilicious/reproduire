@@ -1,0 +1,83 @@
+amends "package://pkg.pkl-lang.org/github.com/Hebilicious/kazix/kazix@0.6.4#/Kazix.pkl"
+
+base = "origin/main"
+
+packages {
+  ["reproduire"] {
+    displayName = "reproduire"
+    paths {
+      "src/**"
+      "action.yaml"
+      "action/index.*"
+      "package.json"
+      "pnpm-lock.yaml"
+      "pnpm-workspace.yaml"
+      "tsdown.config.ts"
+      "tsconfig.json"
+    }
+    changelog = "CHANGELOG.md"
+    version {
+      bump = "release"
+      files {
+        new JsonVersionFile {
+          path = "package.json"
+          key = "version"
+        }
+      }
+    }
+  }
+
+  ["tooling"] = module.toolingPackage(new Listing {
+    ".agents/**"
+    ".claude/**"
+    ".github/**"
+    ".moon/**"
+    ".vscode/**"
+    "test/**"
+    "*.md"
+    "*.pkl"
+    "*.config.ts"
+    "moon.yml"
+    ".editorconfig"
+    ".eslintignore"
+    ".eslintrc"
+    ".gitignore"
+    ".prototools"
+    "renovate.json"
+    "LICENSE"
+    "CLAUDE.md"
+    "action/README.md"
+  })
+}
+
+release {
+  `package` = "reproduire"
+  mode = "deterministic"
+  tag = "v{version}"
+  preMajor {
+    majorAsMinor = true
+  }
+  templates {
+    prTitle = "chore(release): release main"
+  }
+}
+
+branchCheck {
+  prComment = true
+  skipBranches {
+    "renovate/**"
+  }
+}
+
+app {
+  enabled = true
+  webhookReleasePr = false
+  oidcToken = true
+  allowedRefs {
+    "refs/tags/v*"
+    "refs/heads/main"
+  }
+  allowedWorkflows {
+    ".github/workflows/release.yml"
+  }
+}

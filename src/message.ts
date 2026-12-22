@@ -1,4 +1,4 @@
-export const message = /* md */`We cannot recreate the issue with the provided information. **Please add a reproduction in order for us to be able to investigate.**
+export const message = `We cannot recreate the issue with the provided information. **Please add a reproduction in order for us to be able to investigate.**
 
 ### **Why was this issue marked with the \`needs-reproduction\` label?**
 
@@ -41,4 +41,4 @@ We will review it and reopen the issue if it is sufficient.
 ### **Useful Resources**
 
 - [Why reproductions are required](https://antfu.me/posts/why-reproductions-are-required)
-- [How to create a Minimal, Complete, and Verifiable example](https://stackoverflow.com/help/mcve)`
+- [How to create a Minimal, Complete, and Verifiable example](https://stackoverflow.com/help/mcve)`;

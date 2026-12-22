@@ -1,0 +1,112 @@
+language: "typescript"
+layer: "library"
+
+project:
+  title: "reproduire"
+  description: "GitHub Action that comments on incomplete issues."
+
+toolchains:
+  default: ["javascript", "node", "pnpm"]
+
+fileGroups:
+  sources:
+    - "src/**/*.ts"
+  tests:
+    - "test/**/*.ts"
+  configs:
+    - "package.json"
+    - "pnpm-workspace.yaml"
+    - "tsconfig.json"
+    - "*.config.ts"
+
+tasks:
+  verify:
+    description: "Run all checks: formatting, lint, typecheck, tests, action bundle freshness, and Kazix validation."
+    command: "noop"
+    deps:
+      - "format-check"
+      - "lint"
+      - "typecheck"
+      - "test"
+      - "bundle-check"
+      - "kazix-check"
+
+  format:
+    description: "Format the repository with Oxfmt."
+    command: "oxfmt"
+    args: ["."]
+    options:
+      cache: false
+
+  format-check:
+    description: "Check formatting without modifying files."
+    command: "oxfmt"
+    args: ["--check", "."]
+    options:
+      cache: false
+
+  lint:
+    description: "Lint TypeScript sources and tests with type-aware Oxlint."
+    command: "oxlint"
+    args: ["--type-aware", "--deny-warnings"]
+    inputs:
+      - "@group(sources)"
+      - "@group(tests)"
+      - "@group(configs)"
+
+  typecheck:
+    description: "Type-check sources, tests, and config files."
+    command: "tsc"
+    args: ["--noEmit"]
+    inputs:
+      - "@group(sources)"
+      - "@group(tests)"
+      - "@group(configs)"
+
+  build:
+    description: "Bundle the GitHub Action into action/index.mjs."
+    command: "tsdown"
+    inputs:
+      - "@group(sources)"
+      - "tsdown.config.ts"
+      - "tsconfig.json"
+      - "package.json"
+    outputs:
+      - "action/index.mjs"
+
+  bundle-check:
+    description: "Verify the committed action/index.mjs bundle matches a fresh build."
+    script: |
+      set -euo pipefail
+      rm -rf .tmp/bundle-check
+      trap 'rm -rf .tmp/bundle-check' EXIT
+      pnpm exec tsdown --out-dir .tmp/bundle-check
+      if ! cmp -s action/index.mjs .tmp/bundle-check/index.mjs; then
+        echo "Committed action/index.mjs is stale. Run 'moon run app:build' and commit the updated bundle." >&2
+        exit 1
+      fi
+    options:
+      cache: false
+
+  test:
+    description: "Run unit tests and integration tests against the committed bundle with Vitest."
+    command: "vitest"
+    args: ["run"]
+    inputs:
+      - "@group(sources)"
+      - "@group(tests)"
+      - "action/index.mjs"
+      - "action.yaml"
+      - "vitest.config.ts"
+      - "tsconfig.json"
+
+  kazix-check:
+    description: "Validate the Kazix configuration and package versions. Release notes are enforced on pull requests by kazix-app."
+    command: "kazix"
+    args: ["versions", "check"]
+    toolchains: ["system"]
+    inputs:
+      - "kazix.pkl"
+      - ".kazix/**"
+    options:
+      cache: false

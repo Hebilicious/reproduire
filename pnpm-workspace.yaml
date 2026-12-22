@@ -1,0 +1,8 @@
+packages:
+  - "."
+
+permissions:
+  tsdown:
+    skills: false
+  ultracite:
+    skills: false
