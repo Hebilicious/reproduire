@@ -1,7 +1,0 @@
-{
-  "summary": "Update the bundled GitHub SDK so the action ships undici 6.29.2, which fixes CVE-2026-12151. This clears all 23 known advisories in the runtime dependencies.",
-  "kind": "fix",
-  "changes": {
-    "reproduire": "patch"
-  }
-}
