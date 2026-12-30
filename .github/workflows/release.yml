@@ -26,7 +26,7 @@ jobs:
 
       - name: Publish tags and GitHub Releases
         id: release
-        uses: Hebilicious/kazix@3ccc94115a3e2683160ada90c272641dbbdf2166 # v0.6.4
+        uses: Hebilicious/kazix@b62173dc7a6aa6449ab5b233c4b98a845a943562 # v0.6.9
         with:
           version: "0.6.4"
           command: github release
@@ -115,7 +115,7 @@ jobs:
           echo "Updated ${floating_tag} -> ${sha}"
 
       - name: Create or update release pull request
-        uses: Hebilicious/kazix@3ccc94115a3e2683160ada90c272641dbbdf2166 # v0.6.4
+        uses: Hebilicious/kazix@b62173dc7a6aa6449ab5b233c4b98a845a943562 # v0.6.9
         with:
           version: "0.6.4"
           command: ci release-pr
