@@ -28,7 +28,7 @@ jobs:
         id: release
         uses: Hebilicious/kazix@b62173dc7a6aa6449ab5b233c4b98a845a943562 # v0.6.9
         with:
-          version: "0.6.4"
+          version: "0.6.9"
           command: github release
           oidc-url: https://kazix-app.hebilicious.workers.dev
 
@@ -117,7 +117,7 @@ jobs:
       - name: Create or update release pull request
         uses: Hebilicious/kazix@b62173dc7a6aa6449ab5b233c4b98a845a943562 # v0.6.9
         with:
-          version: "0.6.4"
+          version: "0.6.9"
           command: ci release-pr
           base: main
           oidc-url: https://kazix-app.hebilicious.workers.dev
